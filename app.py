@@ -11,8 +11,11 @@ import sqlite3
 from datetime import date
 
 app = Flask(__name__)
-app.secret_key = 'stockbase-secret-2024'
-DB = 'inventory.db'
+app.secret_key = os.environ.get('SECRET_KEY', 'stockbase-secret-2024')
+
+# Renderの永続ディスクは /var/data にマウント。ローカルはカレントディレクトリ
+_DATA_DIR = os.environ.get('DATA_DIR', '')
+DB = os.path.join(_DATA_DIR, 'inventory.db') if _DATA_DIR else 'inventory.db'
 UPLOAD_FOLDER = 'static/uploads'
 QR_FOLDER = 'static/qrcodes'
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
@@ -560,3 +563,6 @@ def sw():
 if __name__ == '__main__':
     init_db()
     app.run(debug=True, port=5001)
+else:
+    # gunicorn（Render本番）起動時
+    init_db()
