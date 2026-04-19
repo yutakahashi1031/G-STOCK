@@ -1,0 +1,69 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<div class="page-header"><h2>設定</h2></div>
+
+<div class="settings-grid">
+  <!-- LINE通知 -->
+  <div class="card" style="padding:20px;">
+    <h3 style="margin-bottom:16px;font-size:16px;">LINE通知設定</h3>
+    <p style="font-size:13px;color:var(--text-sub);margin-bottom:16px;">
+      在庫不足時にLINEへ通知します。<br>
+      LINE Notifyのトークンを取得して入力してください。
+    </p>
+    <form method="post">
+      <input type="hidden" name="action" value="line">
+      <div class="form-group">
+        <label>LINE Notifyトークン</label>
+        <input type="text" name="line_token" value="{{ line_token }}" placeholder="トークンを入力">
+      </div>
+      <button type="submit" class="btn btn-primary">保存</button>
+    </form>
+  </div>
+
+  <!-- ユーザー管理 -->
+  <div class="card" style="padding:20px;">
+    <h3 style="margin-bottom:16px;font-size:16px;">ユーザー管理</h3>
+    <div class="table-wrap" style="margin-bottom:16px;">
+    <table style="min-width:0;">
+      <thead><tr><th>ユーザー名</th><th>権限</th><th>操作</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.username }}</td>
+          <td><span class="badge {{ 'badge-in' if u.role == 'admin' else 'badge-ok' }}">{{ '管理者' if u.role == 'admin' else 'スタッフ' }}</span></td>
+          <td>
+            <form method="post" style="display:inline" onsubmit="return confirm('削除しますか？')">
+              <input type="hidden" name="action" value="delete_user">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <button class="btn btn-sm btn-danger">削除</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <form method="post">
+      <input type="hidden" name="action" value="add_user">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group" style="margin:0;">
+          <label>ユーザー名</label>
+          <input type="text" name="username" required>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label>パスワード</label>
+          <input type="password" name="password" required>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:10px;">
+        <label>権限</label>
+        <select name="role">
+          <option value="staff">スタッフ</option>
+          <option value="admin">管理者</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="margin-top:8px;">ユーザー追加</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

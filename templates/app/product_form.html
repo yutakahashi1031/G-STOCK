@@ -1,0 +1,40 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<div class="page-header">
+  <h2>{{ '商品編集' if product else '商品登録' }}</h2>
+</div>
+
+<form method="post" class="form-card" enctype="multipart/form-data">
+  <div class="form-group">
+    <label>商品名 <span class="required">*</span></label>
+    <input type="text" name="name" value="{{ product.name if product else '' }}" required>
+  </div>
+  <div class="form-group">
+    <label>SKU <span class="required">*</span></label>
+    <input type="text" name="sku" value="{{ product.sku if product else '' }}" required>
+  </div>
+  <div class="form-group">
+    <label>カテゴリ</label>
+    <input type="text" name="category" value="{{ product.category if product else '' }}">
+  </div>
+  <div class="form-group">
+    <label>単価（円）</label>
+    <input type="number" name="unit_price" value="{{ product.unit_price if product else '0' }}" min="0" step="1">
+  </div>
+  <div class="form-group">
+    <label>在庫アラート閾値（この数以下で通知）</label>
+    <input type="number" name="low_stock_threshold" value="{{ product.low_stock_threshold if product else '5' }}" min="0">
+  </div>
+  <div class="form-group">
+    <label>商品画像</label>
+    {% if product and product.image_path %}
+    <img src="{{ url_for('static', filename=product.image_path) }}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;display:block;margin-bottom:8px;">
+    {% endif %}
+    <input type="file" name="image" accept="image/*">
+  </div>
+  <div class="form-actions">
+    <a href="{{ url_for('products') }}" class="btn">キャンセル</a>
+    <button type="submit" class="btn btn-primary">{{ '更新' if product else '登録' }}</button>
+  </div>
+</form>
+{% endblock %}

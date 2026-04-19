@@ -1,0 +1,52 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<div class="page-header">
+  <h2>棚卸し履歴</h2>
+  <a href="{{ url_for('stocktaking') }}" class="btn btn-primary">+ 新しい棚卸し</a>
+</div>
+
+{% if result %}
+  {% for r in result %}
+  <div class="card" style="margin-bottom:16px;padding:16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div>
+        <span style="font-weight:700;">{{ r.session.created_at[:16] }}</span>
+        {% if r.session.note %}<span style="color:var(--text-sub);margin-left:10px;font-size:13px;">{{ r.session.note }}</span>{% endif %}
+      </div>
+    </div>
+    {% if r['items'] %}
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>商品名</th>
+          <th>SKU</th>
+          <th class="right">システム</th>
+          <th class="right">実際</th>
+          <th class="right">差異</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in r['items'] %}
+        <tr>
+          <td>{{ item.name }}</td>
+          <td class="mono">{{ item.sku }}</td>
+          <td class="right">{{ item.system_count }}</td>
+          <td class="right">{{ item.actual_count }}</td>
+          <td class="right" style="font-weight:600;color:{% if item.diff > 0 %}var(--primary){% elif item.diff < 0 %}var(--danger){% else %}var(--text-sub){% endif %}">
+            {{ '+' if item.diff > 0 else '' }}{{ item.diff }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p style="color:var(--text-sub);font-size:13px;">差異なし（全商品一致）</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+<p class="empty">棚卸し履歴がありません。</p>
+{% endif %}
+{% endblock %}

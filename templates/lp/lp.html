@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G-STOCK | シンプルな在庫管理システム</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #0288d1;
+      --primary-dark: #0277bd;
+      --accent: #ff6f00;
+      --text: #1a1a2e;
+      --text-sub: #666;
+      --bg: #f4f7fb;
+      --white: #fff;
+      --sp: 80px 24px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans JP', -apple-system, 'Hiragino Sans', sans-serif;
+      color: var(--text);
+      background: var(--white);
+      font-weight: 400;
+      line-height: 1.75;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── ナビ ── */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid #e4eaf2;
+    }
+    .nav-inner {
+      max-width: 1100px; margin: 0 auto;
+      padding: 0 24px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { font-size: 20px; font-weight: 900; color: var(--primary); letter-spacing: 0.02em; }
+    .nav-logo span { color: var(--accent); }
+    .nav-cta {
+      background: var(--accent); color: var(--white);
+      padding: 9px 22px; border-radius: 6px;
+      font-size: 14px; font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* ── ヒーロー ── */
+    .hero {
+      position: relative;
+      padding: 88px 24px 72px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background: url('https://images.unsplash.com/photo-1553413077-190dd305871c?w=1600&q=80&auto=format&fit=crop') center/cover no-repeat;
+    }
+    .hero-bg::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(150deg, rgba(1,35,65,0.93) 0%, rgba(2,90,150,0.85) 100%);
+    }
+    .hero-inner {
+      position: relative; z-index: 1;
+      max-width: 720px; margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.9);
+      border: 1px solid rgba(255,255,255,0.3);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+      padding: 5px 18px; border-radius: 20px; margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(26px, 5vw, 50px);
+      font-weight: 900;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: #fff;
+      margin-bottom: 20px;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.25);
+    }
+    .hero h1 em { color: #7dd3fc; font-style: normal; display: inline; }
+    .hero-sub {
+      font-size: clamp(14px, 2vw, 16px);
+      color: rgba(255,255,255,0.82);
+      max-width: 520px;
+      margin: 0 auto 32px;
+      line-height: 1.85;
+    }
+    .hero-price-wrap {
+      margin-bottom: 32px;
+    }
+    .hero-price-box {
+      display: inline-flex; align-items: baseline; gap: 6px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px; padding: 12px 28px;
+    }
+    .hero-price-label { font-size: 14px; color: rgba(255,255,255,0.7); font-weight: 400; }
+    .hero-price-num { font-size: 46px; font-weight: 900; color: #fbbf24; line-height: 1; letter-spacing: -0.03em; }
+    .hero-price-unit { font-size: 15px; color: rgba(255,255,255,0.7); font-weight: 400; }
+    .hero-price-note { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 10px; }
+    .btn-hero {
+      display: inline-block;
+      background: var(--accent); color: #fff;
+      padding: 15px 44px; border-radius: 8px;
+      font-size: 17px; font-weight: 900; letter-spacing: 0.04em;
+      box-shadow: 0 6px 24px rgba(255,111,0,0.4);
+    }
+    .hero-mock {
+      max-width: 600px; margin: 48px auto 0;
+      background: rgba(255,255,255,0.96);
+      border-radius: 16px; padding: 20px;
+      box-shadow: 0 16px 56px rgba(0,0,0,0.28);
+    }
+    .mock-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .mock-card {
+      background: var(--bg);
+      border-radius: 10px; padding: 14px 12px;
+      text-align: left;
+    }
+    .mock-label { font-size: 11px; color: var(--text-sub); margin-bottom: 4px; }
+    .mock-val { font-size: 18px; font-weight: 900; }
+    .mock-val.blue { color: var(--primary); }
+    .mock-val.orange { color: var(--accent); }
+    .mock-val.red { color: #e53935; }
+
+    /* ── セクション共通 ── */
+    .section-head { text-align: center; margin-bottom: 48px; }
+    .section-title {
+      font-size: clamp(20px, 3vw, 32px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .section-sub { font-size: 15px; color: var(--text-sub); }
+
+    /* ── 課題 ── */
+    .problems { padding: var(--sp); background: var(--white); }
+    .problems-inner { max-width: 900px; margin: 0 auto; }
+    .problems-photo {
+      width: 100%; height: 200px;
+      border-radius: 12px; overflow: hidden;
+      margin-bottom: 32px;
+    }
+    .problems-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .problem-card {
+      background: #fff5f5;
+      border-left: 4px solid #ef5350;
+      border-radius: 8px;
+      padding: 16px 18px;
+      font-size: 14px; line-height: 1.75;
+    }
+    .problem-card::before { content: '😓　'; }
+
+    /* ── 実績バー ── */
+    .stats { background: var(--primary); padding: 52px 24px; }
+    .stats-grid {
+      max-width: 800px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: clamp(32px, 5vw, 42px);
+      font-weight: 900; color: #fff;
+      letter-spacing: -0.03em; line-height: 1;
+    }
+    .stat-num sup { font-size: 0.45em; vertical-align: super; }
+    .stat-label { font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 8px; }
+
+    /* ── 特徴 ── */
+    .features { padding: var(--sp); background: var(--bg); }
+    .features-inner { max-width: 1000px; margin: 0 auto; }
+    .features-photo {
+      width: 100%; height: 200px;
+      border-radius: 12px; overflow: hidden;
+      margin-bottom: 36px;
+    }
+    .features-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--white);
+      border-radius: 14px; padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .feature-icon {
+      width: 64px; height: 64px;
+      margin: 0 auto 16px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--bg); border-radius: 14px;
+    }
+    .feature-icon i { font-size: 26px; color: var(--primary); }
+    .feature-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+    .feature-card p { font-size: 13px; color: var(--text-sub); line-height: 1.8; }
+
+    /* ── 料金 ── */
+    .pricing { padding: var(--sp); background: var(--white); }
+    .pricing-grid {
+      max-width: 880px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .plan-card {
+      border: 2px solid #e0e8f0;
+      border-radius: 16px; padding: 32px 24px;
+      text-align: center; position: relative;
+    }
+    .plan-card.featured {
+      border-color: var(--primary);
+      box-shadow: 0 6px 28px rgba(2,136,209,0.14);
+    }
+    .plan-badge {
+      position: absolute; top: -14px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--primary); color: #fff;
+      font-size: 12px; font-weight: 700;
+      padding: 4px 18px; border-radius: 20px;
+      white-space: nowrap;
+    }
+    .plan-name {
+      font-size: 13px; font-weight: 700;
+      letter-spacing: 0.08em; color: var(--text-sub);
+      margin-bottom: 12px; text-transform: uppercase;
+    }
+    .plan-price {
+      font-size: 38px; font-weight: 900;
+      color: var(--text); letter-spacing: -0.03em; line-height: 1;
+    }
+    .plan-price span { font-size: 14px; font-weight: 400; color: var(--text-sub); }
+    .plan-features {
+      list-style: none; margin: 20px 0; text-align: left;
+    }
+    .plan-features li {
+      font-size: 13px; padding: 8px 0;
+      border-bottom: 1px solid #f0f4f8;
+    }
+    .plan-features li::before { content: '✓　'; color: var(--primary); font-weight: 700; }
+    .plan-btn {
+      display: block; margin-top: 20px; padding: 13px;
+      border-radius: 8px; font-weight: 700; font-size: 14px;
+      background: var(--bg); color: var(--text);
+      border: 2px solid #dde5ef;
+    }
+    .plan-card.featured .plan-btn {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+
+    /* ── お問い合わせ ── */
+    .contact { padding: var(--sp); background: var(--bg); }
+    .contact-wrap {
+      max-width: 560px; margin: 0 auto;
+      background: var(--white); border-radius: 16px;
+      padding: 44px 40px;
+      box-shadow: 0 4px 28px rgba(0,0,0,0.08);
+    }
+    .contact-wrap h2 {
+      font-size: 24px; font-weight: 900;
+      letter-spacing: -0.02em; margin-bottom: 8px;
+    }
+    .contact-wrap > p {
+      font-size: 14px; color: var(--text-sub); margin-bottom: 28px; line-height: 1.8;
+    }
+    .success-msg {
+      background: #e8f5e9; color: #2e7d32;
+      border-radius: 8px; padding: 14px 18px;
+      margin-bottom: 20px; font-weight: 600; font-size: 14px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block; font-size: 13px; font-weight: 700;
+      color: var(--text-sub); margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid #dde5ef; border-radius: 8px;
+      font-size: 15px; font-family: inherit;
+      transition: border-color 0.15s; background: #fafcff;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none; border-color: var(--primary); background: #fff;
+    }
+    .form-group textarea { height: 120px; resize: vertical; }
+    .btn-submit {
+      width: 100%; background: var(--accent); color: #fff;
+      border: none; padding: 15px; border-radius: 8px;
+      font-size: 16px; font-weight: 900; cursor: pointer;
+      margin-top: 8px; letter-spacing: 0.04em; font-family: inherit;
+    }
+
+    /* ── フッター ── */
+    footer {
+      background: #111827;
+      color: rgba(255,255,255,0.6);
+      padding: 40px 24px; text-align: center; font-size: 13px;
+    }
+    .footer-logo {
+      font-size: 22px; font-weight: 900;
+      color: #fff; margin-bottom: 6px; letter-spacing: 0.04em;
+    }
+    footer p { margin-top: 4px; }
+    footer .footer-links { margin-top: 16px; }
+    footer .footer-links a {
+      color: rgba(255,255,255,0.5);
+      margin: 0 12px; font-size: 12px;
+    }
+    footer .footer-links a:hover { color: #fff; }
+    footer .copy { margin-top: 20px; font-size: 12px; color: rgba(255,255,255,0.35); }
+
+    /* ════════════════════════════
+       レスポンシブ (タブレット以下)
+    ════════════════════════════ */
+    @media (max-width: 900px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .pricing-grid { grid-template-columns: 1fr; max-width: 440px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 600px) {
+      :root { --sp: 56px 16px; }
+
+      /* ナビ */
+      .nav-inner { padding: 0 16px; }
+      .nav-cta { padding: 8px 16px; font-size: 13px; }
+
+      /* ヒーロー */
+      .hero { padding: 64px 16px 52px; }
+      .hero-badge { font-size: 11px; padding: 4px 14px; margin-bottom: 18px; }
+      .hero h1 { font-size: 26px; line-height: 1.35; }
+      .hero-sub { font-size: 14px; margin-bottom: 24px; }
+      .hero-price-box { padding: 10px 20px; }
+      .hero-price-num { font-size: 36px; }
+      .hero-price-label,
+      .hero-price-unit { font-size: 13px; }
+      .btn-hero { padding: 14px 32px; font-size: 15px; width: 100%; text-align: center; }
+      .hero-mock { padding: 16px; margin-top: 32px; }
+      .mock-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .mock-card:last-child { grid-column: 1 / -1; }
+      .mock-val { font-size: 16px; }
+
+      /* セクション */
+      .section-head { margin-bottom: 32px; }
+      .section-title { font-size: 20px; }
+
+      /* 課題 */
+      .problem-grid { grid-template-columns: 1fr; }
+      .problems-photo { height: 160px; }
+
+      /* 実績 */
+      .stats { padding: 40px 16px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+      /* 特徴 */
+      .features-grid { grid-template-columns: 1fr; gap: 14px; }
+      .features-photo { height: 160px; }
+      .feature-card { padding: 22px 18px; text-align: left; display: flex; align-items: flex-start; gap: 16px; }
+      .feature-icon { flex-shrink: 0; margin: 0; width: 52px; height: 52px; }
+      .feature-card-body { flex: 1; }
+      .feature-card h3 { margin-bottom: 6px; }
+
+      /* 料金 */
+      .pricing-grid { gap: 14px; }
+      .plan-card { padding: 28px 20px; }
+
+      /* お問い合わせ */
+      .contact-wrap { padding: 28px 20px; }
+      .contact-wrap h2 { font-size: 20px; }
+
+      /* フッター */
+      footer { padding: 32px 16px; }
+      footer .footer-links a { margin: 0 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ナビ -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">G<span>-</span>STOCK</div>
+    <a href="#contact" class="nav-cta">無料で相談する</a>
+  </div>
+</nav>
+
+<!-- ヒーロー -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-badge">製造業・EC事業者向け 在庫管理システム</div>
+    <h1>在庫管理を、<em>もっとシンプルに。</em><br>もっと安く。</h1>
+    <p class="hero-sub">高額なシステムはもう不要。G-STOCKはスマホ・PC両対応で、今日から使い始められます。</p>
+    <div class="hero-price-wrap">
+      <div class="hero-price-box">
+        <span class="hero-price-label">月額</span>
+        <span class="hero-price-num">¥1,980</span>
+        <span class="hero-price-unit">〜/月</span>
+      </div>
+      <div class="hero-price-note">他社比 最大75%オフ・30日間無料トライアル付き</div>
+    </div>
+    <a href="#contact" class="btn-hero">まずは無料で相談する →</a>
+    <div class="hero-mock">
+      <div class="mock-grid">
+        <div class="mock-card">
+          <div class="mock-label">総在庫金額</div>
+          <div class="mock-val blue">¥2,840,000</div>
+        </div>
+        <div class="mock-card">
+          <div class="mock-label">在庫少（要注意）</div>
+          <div class="mock-val orange">3種</div>
+        </div>
+        <div class="mock-card">
+          <div class="mock-label">在庫なし</div>
+          <div class="mock-val red">1種</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 課題 -->
+<section class="problems">
+  <div class="section-head">
+    <h2 class="section-title">こんな悩みありませんか？</h2>
+    <p class="section-sub">製造・EC事業者が抱える在庫管理の課題</p>
+  </div>
+  <div class="problems-inner">
+    <div class="problems-photo">
+      <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1200&q=80&auto=format&fit=crop" alt="倉庫の様子">
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card">Excelで在庫管理していて、ミスや抜け漏れが多い</div>
+      <div class="problem-card">既存のシステムが高額すぎて導入できない</div>
+      <div class="problem-card">スマホで在庫確認できず、倉庫と事務所で情報がズレる</div>
+      <div class="problem-card">在庫不足に気づくのが遅れて、販売機会を逃している</div>
+      <div class="problem-card">棚卸しに何時間もかかって業務を圧迫している</div>
+      <div class="problem-card">有効期限の管理が煩雑でロスが出ている</div>
+    </div>
+  </div>
+</section>
+
+<!-- 実績 -->
+<section class="stats">
+  <div class="stats-grid">
+    <div>
+      <div class="stat-num">30<sup>日</sup></div>
+      <div class="stat-label">無料トライアル</div>
+    </div>
+    <div>
+      <div class="stat-num">75<sup>%</sup></div>
+      <div class="stat-label">他社比コスト削減</div>
+    </div>
+    <div>
+      <div class="stat-num">1<sup>日</sup></div>
+      <div class="stat-label">最短導入期間</div>
+    </div>
+    <div>
+      <div class="stat-num">24<sup>h</sup></div>
+      <div class="stat-label">サポート対応</div>
+    </div>
+  </div>
+</section>
+
+<!-- 特徴 -->
+<section class="features">
+  <div class="section-head">
+    <h2 class="section-title">G-STOCKが選ばれる理由</h2>
+    <p class="section-sub">現場で使える機能を、シンプルに</p>
+  </div>
+  <div class="features-inner">
+    <div class="features-photo">
+      <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1400&q=80&auto=format&fit=crop" alt="スマホで在庫管理">
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+        <div class="feature-card-body">
+          <h3>スマホ・PC両対応</h3>
+          <p>アプリのインストール不要。ブラウザを開くだけで、iPhone・Androidどちらでも使えます。</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-barcode"></i></div>
+        <div class="feature-card-body">
+          <h3>バーコードスキャン対応</h3>
+          <p>ハンディスキャナーでバーコードを読み取り、素早く入出庫登録が可能です。</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-bell"></i></div>
+        <div class="feature-card-body">
+          <h3>LINE在庫アラート</h3>
+          <p>在庫が設定数以下になるとLINEに自動通知。販売機会ロスを防ぎます。</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-chart-bar"></i></div>
+        <div class="feature-card-body">
+          <h3>分析ダッシュボード</h3>
+          <p>月別入出庫・在庫金額・TOP商品を一画面で確認。経営判断に直結します。</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+        <div class="feature-card-body">
+          <h3>棚卸し機能</h3>
+          <p>実際の在庫数を入力するだけで差異を自動計算・調整。作業を大幅に効率化。</p>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-calendar-days"></i></div>
+        <div class="feature-card-body">
+          <h3>有効期限管理</h3>
+          <p>入庫時に有効期限を登録。期限切れ30日前にアラートが届き、ロスを防げます。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 料金 -->
+<section class="pricing">
+  <div class="section-head">
+    <h2 class="section-title">シンプルな料金プラン</h2>
+    <p class="section-sub">すべてのプランに30日間無料トライアル付き</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="plan-card">
+      <div class="plan-name">LITE</div>
+      <div class="plan-price">¥1,980<span>/月</span></div>
+      <ul class="plan-features">
+        <li>1ユーザー</li>
+        <li>商品登録 100点まで</li>
+        <li>入出庫・棚卸し</li>
+        <li>CSVエクスポート</li>
+        <li>スマホ対応（PWA）</li>
+      </ul>
+      <a href="#contact" class="plan-btn">このプランで相談</a>
+    </div>
+    <div class="plan-card featured">
+      <div class="plan-badge">人気No.1</div>
+      <div class="plan-name">STANDARD</div>
+      <div class="plan-price">¥3,980<span>/月</span></div>
+      <ul class="plan-features">
+        <li>5ユーザーまで</li>
+        <li>商品登録 無制限</li>
+        <li>LINE通知連携</li>
+        <li>分析ダッシュボード</li>
+        <li>QRコード生成</li>
+        <li>有効期限管理</li>
+      </ul>
+      <a href="#contact" class="plan-btn">このプランで相談</a>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name">PRO</div>
+      <div class="plan-price">¥6,980<span>/月</span></div>
+      <ul class="plan-features">
+        <li>ユーザー無制限</li>
+        <li>全機能利用可能</li>
+        <li>優先サポート対応</li>
+        <li>カスタマイズ相談</li>
+        <li>導入支援あり</li>
+      </ul>
+      <a href="#contact" class="plan-btn">このプランで相談</a>
+    </div>
+  </div>
+</section>
+
+<!-- お問い合わせ -->
+<section class="contact" id="contact">
+  <div class="contact-wrap">
+    <h2>まずは無料で相談する</h2>
+    <p>導入のご相談・デモのご依頼など、お気軽にお問い合わせください。<br>通常1営業日以内にご返信します。</p>
+    {% if success %}
+    <div class="success-msg">✅ お問い合わせを受け付けました。折り返しご連絡いたします。</div>
+    {% endif %}
+    <form method="post">
+      <div class="form-group">
+        <label>会社名 *</label>
+        <input type="text" name="company" required placeholder="例：株式会社〇〇">
+      </div>
+      <div class="form-group">
+        <label>お名前 *</label>
+        <input type="text" name="name" required placeholder="例：山田 太郎">
+      </div>
+      <div class="form-group">
+        <label>メールアドレス *</label>
+        <input type="email" name="email" required placeholder="例：example@company.co.jp">
+      </div>
+      <div class="form-group">
+        <label>気になるプラン</label>
+        <select name="plan">
+          <option value="">選択してください</option>
+          <option value="ライト">ライト（¥1,980/月）</option>
+          <option value="スタンダード">スタンダード（¥3,980/月）</option>
+          <option value="プロ">プロ（¥6,980/月）</option>
+          <option value="未定">まだ決めていない</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>お問い合わせ内容</label>
+        <textarea name="message" placeholder="ご質問・ご要望などをお気軽にどうぞ"></textarea>
+      </div>
+      <button type="submit" class="btn-submit">送信する →</button>
+    </form>
+  </div>
+</section>
+
+<!-- フッター -->
+<footer>
+  <div class="footer-logo">G-STOCK</div>
+  <p>by G-BASE TOYAMA</p>
+  <div class="footer-links">
+    <a href="/terms">利用規約</a>
+    <a href="/privacy">プライバシーポリシー</a>
+    <a href="mailto:yu.takahashi1031@gmail.com">お問い合わせ</a>
+  </div>
+  <p class="copy">© G-BASE TOYAMA All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,63 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<div class="page-header">
+  <h2>棚卸し</h2>
+  <a href="{{ url_for('stocktaking_history') }}" class="btn">過去の棚卸し</a>
+</div>
+
+<p style="color:var(--text-sub);font-size:13px;margin-bottom:16px;">実際の在庫数を入力してください。システム数と異なる場合は自動で調整されます。</p>
+
+<form method="post">
+  <div class="form-group" style="max-width:480px;">
+    <label>備考（任意）</label>
+    <input type="text" name="note" placeholder="例：月次棚卸し">
+  </div>
+
+  <div class="table-wrap" style="margin-bottom:20px;">
+  <table>
+    <thead>
+      <tr>
+        <th>商品名</th>
+        <th>SKU</th>
+        <th class="right">システム在庫</th>
+        <th>実際の在庫数</th>
+        <th class="right">差異</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in stocks %}
+      <tr>
+        <td>{{ s.name }}</td>
+        <td class="mono">{{ s.sku }}</td>
+        <td class="right">{{ s.stock }}</td>
+        <td>
+          <input type="number" name="actual_{{ s.id }}"
+                 placeholder="{{ s.stock }}"
+                 min="0"
+                 style="width:100px;padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:14px;"
+                 oninput="calcDiff(this, {{ s.stock }})">
+        </td>
+        <td class="right" id="diff_{{ s.id }}" style="font-weight:600;">-</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <div style="display:flex;gap:12px;">
+    <a href="{{ url_for('index') }}" class="btn">キャンセル</a>
+    <button type="submit" class="btn btn-primary" onclick="return confirm('棚卸しを確定しますか？在庫数が自動調整されます。')">棚卸し確定</button>
+  </div>
+</form>
+
+<script>
+function calcDiff(input, system) {
+  const actual = input.value;
+  const cell = document.getElementById('diff_' + input.name.replace('actual_', ''));
+  if (actual === '') { cell.textContent = '-'; cell.style.color = ''; return; }
+  const diff = parseInt(actual) - system;
+  cell.textContent = (diff > 0 ? '+' : '') + diff;
+  cell.style.color = diff === 0 ? 'var(--text-sub)' : diff > 0 ? 'var(--primary)' : 'var(--danger)';
+}
+</script>
+{% endblock %}

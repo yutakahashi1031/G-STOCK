@@ -1,0 +1,7 @@
+inventory.db
+backups/
+static/uploads/
+static/qrcodes/
+__pycache__/
+*.pyc
+.env

@@ -1,0 +1,62 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<div class="page-header">
+  <h2>在庫一覧</h2>
+  <a href="{{ url_for('new_movement') }}" class="btn btn-primary">入出庫登録</a>
+</div>
+
+{% if expiry_alerts %}
+<div class="expiry-alert-box">
+  <div class="expiry-alert-title">⚠️ 有効期限アラート（30日以内）</div>
+  {% for a in expiry_alerts %}
+  <div class="expiry-alert-item">
+    <span>{{ a.name }}（{{ a.sku }}）</span>
+    <span class="{{ 'expired' if a.expiry_date <= today else 'soon' }}">
+      {{ '期限切れ' if a.expiry_date <= today else '期限：' }}{{ a.expiry_date }}
+    </span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if stocks %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>商品名</th>
+      <th>SKU</th>
+      <th>カテゴリ</th>
+      <th>単価</th>
+      <th>在庫数</th>
+      <th>在庫金額</th>
+      <th>状態</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in stocks %}
+    <tr class="{{ 'low-stock' if s.stock <= 0 else '' }}">
+      <td>{{ s.name }}</td>
+      <td class="mono">{{ s.sku }}</td>
+      <td>{{ s.category or '-' }}</td>
+      <td class="right">¥{{ '{:,.0f}'.format(s.unit_price) }}</td>
+      <td class="right">{{ s.stock }}</td>
+      <td class="right">¥{{ '{:,.0f}'.format(s.stock * s.unit_price) }}</td>
+      <td>
+        {% if s.stock <= 0 %}
+          <span class="badge badge-danger">在庫なし</span>
+        {% elif s.stock <= 5 %}
+          <span class="badge badge-warning">残少</span>
+        {% else %}
+          <span class="badge badge-ok">正常</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">商品が登録されていません。<a href="{{ url_for('new_product') }}">商品を登録する</a></p>
+{% endif %}
+{% endblock %}

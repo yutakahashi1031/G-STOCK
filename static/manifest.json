@@ -1,0 +1,36 @@
+{
+  "name": "G-STOCK",
+  "short_name": "G-STOCK",
+  "description": "倉庫在庫管理アプリ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0288d1",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "入出庫登録",
+      "url": "/movement/new",
+      "description": "入出庫を登録する"
+    },
+    {
+      "name": "在庫一覧",
+      "url": "/",
+      "description": "在庫一覧を見る"
+    }
+  ]
+}

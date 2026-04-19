@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G-STOCK</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#0288d1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="G-STOCK">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/static/sw.js');</script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1><a href="{{ url_for('index') }}">G-STOCK</a></h1>
+      <nav>
+        <a href="{{ url_for('dashboard') }}">📊 分析</a>
+        <a href="{{ url_for('index') }}">在庫一覧</a>
+        <a href="{{ url_for('products') }}">商品管理</a>
+        <a href="{{ url_for('new_movement') }}">入出庫登録</a>
+        <a href="{{ url_for('history') }}">履歴</a>
+        <a href="{{ url_for('stocktaking') }}">棚卸し</a>
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('settings') }}">設定</a>
+        {% endif %}
+      </nav>
+      <div class="header-user">
+        <span>{{ current_user.username }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-sm">ログアウト</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <a href="{{ url_for('terms') }}">利用規約</a>
+    <span>·</span>
+    <a href="{{ url_for('privacy') }}">プライバシーポリシー</a>
+    <span>·</span>
+    <span>© G-BASETOYAMA</span>
+  </footer>
+  <nav class="tab-bar">
+    <a href="{{ url_for('index') }}"><span class="tab-icon">📦</span>在庫</a>
+    <a href="{{ url_for('products') }}"><span class="tab-icon">🗂️</span>商品</a>
+    <a href="{{ url_for('new_movement') }}"><span class="tab-icon">➕</span>入出庫</a>
+    <a href="{{ url_for('dashboard') }}"><span class="tab-icon">📊</span>分析</a>
+    <a href="{{ url_for('stocktaking') }}"><span class="tab-icon">✅</span>棚卸し</a>
+  </nav>
+</body>
+</html>

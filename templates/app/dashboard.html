@@ -1,0 +1,73 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<div class="page-header">
+  <h2>分析ダッシュボード</h2>
+</div>
+
+<div class="dash-cards">
+  <div class="dash-card">
+    <div class="dash-label">総在庫金額</div>
+    <div class="dash-value">¥{{ '{:,.0f}'.format(total_value) }}</div>
+  </div>
+  <div class="dash-card">
+    <div class="dash-label">登録商品数</div>
+    <div class="dash-value">{{ total_products }}<span class="dash-unit">種</span></div>
+  </div>
+  <div class="dash-card dash-card-warn">
+    <div class="dash-label">在庫少（要注意）</div>
+    <div class="dash-value">{{ low_stock }}<span class="dash-unit">種</span></div>
+  </div>
+  <div class="dash-card dash-card-danger">
+    <div class="dash-label">在庫なし</div>
+    <div class="dash-value">{{ out_of_stock }}<span class="dash-unit">種</span></div>
+  </div>
+</div>
+
+<div class="dash-row">
+  <div class="card dash-section">
+    <div class="dash-section-title">月別 入出庫数（過去6ヶ月）</div>
+    <canvas id="monthlyChart" height="200"></canvas>
+  </div>
+  <div class="card dash-section">
+    <div class="dash-section-title">在庫金額 TOP5</div>
+    {% if top5 %}
+    <table style="min-width:0;">
+      <thead><tr><th>商品名</th><th class="right">金額</th></tr></thead>
+      <tbody>
+        {% for s in top5 %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td class="right">¥{{ '{:,.0f}'.format(s.stock * s.unit_price) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">データなし</p>
+    {% endif %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+const labels = {{ monthly | map(attribute='month') | list | tojson }};
+const dataIn  = {{ monthly | map(attribute='total_in')  | list | tojson }};
+const dataOut = {{ monthly | map(attribute='total_out') | list | tojson }};
+
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      { label: '入庫', data: dataIn,  backgroundColor: 'rgba(2,136,209,0.7)' },
+      { label: '出庫', data: dataOut, backgroundColor: 'rgba(239,83,80,0.7)' }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom' } },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<div class="page-header">
+  <h2>入出庫履歴</h2>
+  <a href="{{ url_for('export_history') }}" class="btn btn-primary">CSVダウンロード</a>
+</div>
+
+{% if movements %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>日時</th>
+      <th>商品名</th>
+      <th>SKU</th>
+      <th>区分</th>
+      <th>数量</th>
+      <th>有効期限</th>
+      <th>備考</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for m in movements %}
+    <tr>
+      <td>{{ m.created_at[:16] }}</td>
+      <td>{{ m.name }}</td>
+      <td class="mono">{{ m.sku }}</td>
+      <td>
+        {% if m.type == 'IN' %}
+          <span class="badge badge-in">入庫</span>
+        {% elif m.type == 'OUT' %}
+          <span class="badge badge-out">出庫</span>
+        {% else %}
+          <span class="badge badge-warning">棚卸調整</span>
+        {% endif %}
+      </td>
+      <td class="right">{{ m.quantity }}</td>
+      <td>{{ m.expiry_date or '-' }}</td>
+      <td>{{ m.note or '-' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">履歴がありません。</p>
+{% endif %}
+{% endblock %}

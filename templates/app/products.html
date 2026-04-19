@@ -1,0 +1,53 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<div class="page-header">
+  <h2>商品管理</h2>
+  <a href="{{ url_for('new_product') }}" class="btn btn-primary">+ 商品登録</a>
+</div>
+
+{% if products %}
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>画像</th>
+      <th>商品名</th>
+      <th>SKU</th>
+      <th>カテゴリ</th>
+      <th>単価</th>
+      <th>登録日</th>
+      <th>操作</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in products %}
+    <tr>
+      <td>
+        {% if p.image_path %}
+        <img src="{{ url_for('static', filename=p.image_path) }}" style="width:40px;height:40px;object-fit:cover;border-radius:6px;">
+        {% else %}
+        <div style="width:40px;height:40px;background:var(--bg);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text-sub);font-size:18px;">📦</div>
+        {% endif %}
+      </td>
+      <td>{{ p.name }}</td>
+      <td class="mono">{{ p.sku }}</td>
+      <td>{{ p.category or '-' }}</td>
+      <td class="right">¥{{ '{:,.0f}'.format(p.unit_price) }}</td>
+      <td>{{ p.created_at[:10] }}</td>
+      <td style="white-space:nowrap;">
+        <a href="{{ url_for('product_qr', id=p.id) }}" class="btn btn-sm">QR</a>
+        <a href="{{ url_for('edit_product', id=p.id) }}" class="btn btn-sm">編集</a>
+        <form method="post" action="{{ url_for('delete_product', id=p.id) }}" style="display:inline"
+              onsubmit="return confirm('この商品を削除しますか？')">
+          <button type="submit" class="btn btn-sm btn-danger">削除</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">商品が登録されていません。</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G-STOCK - ログイン</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding-bottom: 0; }
+    .login-wrap { width: 100%; max-width: 360px; padding: 16px; }
+    .login-logo { text-align: center; margin-bottom: 28px; }
+    .login-logo h1 { color: var(--primary); font-size: 28px; font-weight: 800; }
+    .login-logo p { color: var(--text-sub); font-size: 13px; margin-top: 4px; }
+    .form-card { padding: 28px 24px; }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-logo">
+      <h1>G-STOCK</h1>
+      <p>倉庫在庫管理システム</p>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form method="post" class="form-card">
+      <div class="form-group">
+        <label>ユーザー名</label>
+        <input type="text" name="username" autofocus required>
+      </div>
+      <div class="form-group">
+        <label>パスワード</label>
+        <input type="password" name="password" required>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;">
+          <input type="checkbox" name="remember"> ログイン状態を保持
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;font-size:16px;">ログイン</button>
+    </form>
+  </div>
+</body>
+</html>

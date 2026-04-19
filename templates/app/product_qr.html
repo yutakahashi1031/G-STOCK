@@ -1,0 +1,21 @@
+{% extends 'app/base.html' %}
+{% block content %}
+<div class="page-header">
+  <h2>QRコード - {{ product.name }}</h2>
+  <a href="{{ url_for('products') }}" class="btn">戻る</a>
+</div>
+
+<div class="card" style="padding:28px;max-width:320px;text-align:center;">
+  <img src="{{ url_for('static', filename=qr_path) }}" alt="QRコード" style="width:200px;height:200px;">
+  <div style="margin-top:12px;font-weight:700;">{{ product.name }}</div>
+  <div style="font-family:monospace;color:var(--text-sub);font-size:14px;">{{ product.sku }}</div>
+  <button onclick="window.print()" class="btn btn-primary" style="margin-top:16px;width:100%;">印刷</button>
+</div>
+
+<style>
+@media print {
+  header, nav, .page-header .btn { display: none; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+}
+</style>
+{% endblock %}
